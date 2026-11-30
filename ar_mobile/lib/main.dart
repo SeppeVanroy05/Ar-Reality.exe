@@ -1,10 +1,13 @@
-import 'package:flutter/material.dart';
-import 'package:reality_exe/app.dart';
+import 'package:reality_exe/firebase_bootstrap.dart';
+import 'firebase_options.dart';
 import 'unity_mission_page.dart';
 
-void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-  runApp(
-    RealityApp(arPageBuilder: (glitch) => UnityMissionPage(glitch: glitch)),
-  );
-}
+Future<void> main() => runRealityApp(
+  DefaultFirebaseOptions.currentPlatform,
+  arPageBuilder: (glitch, auth, uid, previousDuration) => UnityMissionPage(
+    glitch: glitch,
+    auth: auth,
+    uid: uid,
+    previousDuration: previousDuration,
+  ),
+);

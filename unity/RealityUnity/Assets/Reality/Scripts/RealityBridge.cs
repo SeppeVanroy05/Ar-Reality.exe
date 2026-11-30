@@ -1,7 +1,11 @@
 using System;
+using System.Collections;
+using System.Text.RegularExpressions;
 using UnityEngine;
+using UnityEngine.Scripting;
 
 // Naam van dit GameObject moet RealityBridge zijn: Flutter stuurt er berichten naartoe.
+[Preserve]
 public class RealityBridge : MonoBehaviour
 {
     public GlitchMission[] missions;
@@ -9,7 +13,10 @@ public class RealityBridge : MonoBehaviour
     public bool Ready { get; set; }
     public string StartupError { get; set; }
     public GlitchMission ActiveMission { get; private set; }
+    public int PreviousDuration { get; private set; } = -1;
     private string sessionId;
+    private ResultMessage pendingRepair;
+    private Coroutine savingRepair;
 
     [Serializable] private class StartRequest
     {
@@ -17,6 +24,7 @@ public class RealityBridge : MonoBehaviour
         public int version;
         public string glitchId;
         public string sessionId;
+        public int previousDuration = -1;
     }
     [Serializable] private class ResultMessage
     {
@@ -31,6 +39,23 @@ public class RealityBridge : MonoBehaviour
     {
         public string type = "error";
         public string message;
+    }
+    [Serializable] private class SaveRequest
+    {
+        public int version;
+        public string glitchId;
+        public string sessionId;
+        public string projectId;
+        public string uid;
+        public string idToken;
+    }
+    [Serializable] private class SaveResponse
+    {
+        public string type;
+        public int version = 1;
+        public string glitchId;
+        public string sessionId;
+        public bool newRepair;
     }
 
     private void Awake()
@@ -48,6 +73,7 @@ public class RealityBridge : MonoBehaviour
         if (trainingMode) StartTraining(0);
     }
 
+    [Preserve]
     public void Ping(string unused)
     {
         if (!string.IsNullOrEmpty(StartupError))
@@ -55,6 +81,7 @@ public class RealityBridge : MonoBehaviour
         else if (Ready) Send("{\"type\":\"ready\",\"version\":1}");
     }
 
+    [Preserve]
     public void BeginMission(string json)
     {
         if (!Ready || trainingMode) return;
@@ -68,6 +95,7 @@ public class RealityBridge : MonoBehaviour
                 if (mission.glitchId != request.glitchId) continue;
                 EndMission("");
                 sessionId = request.sessionId;
+                PreviousDuration = Mathf.Clamp(request.previousDuration, -1, 86400);
                 ActiveMission = mission;
                 mission.Begin();
                 return;
@@ -76,8 +104,13 @@ public class RealityBridge : MonoBehaviour
         catch (ArgumentException) { Debug.LogWarning("Ongeldig startbericht van Flutter."); }
     }
 
+    [Preserve]
     public void EndMission(string unused)
     {
+        if (savingRepair != null) StopCoroutine(savingRepair);
+        savingRepair = null;
+        pendingRepair = null;
+        PreviousDuration = -1;
         if (ActiveMission != null) ActiveMission.Stop();
         ActiveMission = null;
         sessionId = null;
@@ -97,10 +130,46 @@ public class RealityBridge : MonoBehaviour
     {
         if (trainingMode) { Debug.Log("Oefenmissie voltooid: " + mission.glitchId); return; }
         if (mission != ActiveMission || string.IsNullOrEmpty(sessionId)) return;
-        Send(JsonUtility.ToJson(new ResultMessage {
+        pendingRepair = new ResultMessage {
             glitchId = mission.glitchId, sessionId = sessionId,
-            steps = mission.Steps, durationSeconds = Mathf.FloorToInt(mission.ElapsedSeconds)
-        }));
+            steps = mission.Steps,
+            durationSeconds = Mathf.Clamp(Mathf.FloorToInt(mission.ElapsedSeconds), 0, 86400)
+        };
+        Send(JsonUtility.ToJson(pendingRepair));
+    }
+
+    [Preserve]
+    public void SaveRepair(string json)
+    {
+        if (pendingRepair == null || savingRepair != null) return;
+        SaveRequest request;
+        try { request = JsonUtility.FromJson<SaveRequest>(json); }
+        catch (ArgumentException) { return; }
+        if (request == null || request.version != 1 ||
+            request.sessionId != pendingRepair.sessionId ||
+            request.glitchId != pendingRepair.glitchId ||
+            !Regex.IsMatch(request.projectId ?? "", "^[a-z0-9-]{6,30}$") ||
+            !Regex.IsMatch(request.uid ?? "", "^[A-Za-z0-9_-]{1,128}$") ||
+            string.IsNullOrWhiteSpace(request.idToken)) return;
+
+        savingRepair = StartCoroutine(CommitRepair(request));
+    }
+
+    private IEnumerator CommitRepair(SaveRequest request)
+    {
+        bool? created = null;
+        yield return FirestoreRest.SaveRepair(request.projectId, request.uid, pendingRepair.glitchId,
+            pendingRepair.durationSeconds, request.idToken, value => created = value);
+        savingRepair = null;
+        var response = new SaveResponse
+        {
+            type = created.HasValue ? "saved" : "saveError",
+            sessionId = pendingRepair.sessionId,
+            glitchId = pendingRepair.glitchId,
+            newRepair = created.GetValueOrDefault()
+        };
+        if (created.HasValue) pendingRepair = null;
+        Send(JsonUtility.ToJson(response));
     }
 
     private void Send(string message)

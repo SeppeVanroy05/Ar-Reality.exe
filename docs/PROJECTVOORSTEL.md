@@ -38,8 +38,7 @@ in de echte omgeving herstellen. AR is daarmee nodig om missies te voltooien;
 het is meer dan een losse 3D-viewer.
 
 Voor de eerste versie gebruiken we de drie dinokaarten uit workshop 1 als
-herkenningskaarten. We koppelen deze aan onze eigen glitchmodellen. We maken de
-Image Targets aan via **Vuforia Target Manager** en importeren de Unity-package.
+herkenningskaarten. We koppelen deze aan onze eigen glitchmodellen. De Image Targets zijn gemaakt in **Vuforia Target Manager** en de database is geïmporteerd in Unity.
 In de Unity-scène staat voor elke missie een Image Target met **Type: From Database**.
 De puzzel staat als child onder het bijbehorende Image Target, zoals in de cursus.
 De trackingkwaliteit moet nog op een echte telefoon getest worden.
@@ -47,32 +46,34 @@ De trackingkwaliteit moet nog op een echte telefoon getest worden.
 ## Welke data gebruikt de app?
 
 - **Glitches:** vaste ID, naam, beschrijving, moeilijkheid, instructie, kaart, XP en aantal stappen.
-- **Profiel:** lokale agentnaam. Er is in deze versie één profiel per installatie.
+- **Profiel:** Firebase-account met e-mail en wachtwoord en een agentnaam in Firestore.
 - **Herstellingen:** glitch-ID, voltooiingsdatum en gespeelde tijd.
 - **Berekende voortgang:** XP, level, wereldstabiliteit en prestaties.
 - **AR-inhoud:** afbeeldingen, 3D-objecten, materialen, colliders en puzzelregels in Unity.
 
-SQLite bewaart het profiel en de herstellingen op een telefoon. In de browser
-gebruiken we lokale browseropslag om de Flutter-interface te kunnen testen.
-Er is geen server of online account vereist voor de eerste versie.
+Het profiel en de herstellingen staan per Firebase UID in Firestore. Flutter
+luistert naar beide gegevensbronnen en werkt de schermen bij. Spelers kunnen
+hun voortgang meenemen naar een ander toestel door zich aan te melden.
 
 ## Data die AR nodig heeft
 
 Flutter stuurt bij de start de glitch-ID, een nieuwe sessie-ID en de versie van
-het berichtcontract. Unity gebruikt de bijbehorende afbeelding, scèneobjecten
-en interactieregels. Vuforia heeft cameratoegang en een eigen licentiesleutel
+het berichtcontract. Flutter stuurt ook de eerste gespeelde tijd uit Firestore
+mee als die al bestaat. Bij een herkansing toont Unity die tijd als doel en
+vergelijkt het de tijden wanneer de speler de puzzel voltooit. Unity gebruikt
+de bijbehorende afbeelding, scèneobjecten en interactieregels. Vuforia heeft cameratoegang en een eigen licentiesleutel
 nodig. De sleutel blijft buiten Git.
 
 ## Data die AR verandert
 
-Unity stuurt bij voltooiing de glitch-ID, sessie-ID, het aantal opgeloste stappen
-en de gespeelde tijd terug. Flutter controleert het bericht en bewaart de
-herstelling. De status wordt vervolgens hersteld, de XP stijgt, het level wordt
-opnieuw berekend, de wereldstabiliteit stijgt en prestaties worden vrijgespeeld.
+Unity meldt bij voltooiing de glitch-ID, sessie-ID, opgeloste fases en gespeelde
+tijd aan Flutter. Flutter controleert het bericht en geeft Unity een vers
+Firebase ID-token. Unity maakt vervolgens het Firestore-document van de
+herstelling aan met een serverdatum en bevestigt de uitkomst aan Flutter.
 
-Flutter bepaalt de beloning op basis van zijn eigen missiedata. Hetzelfde
-missieresultaat of dezelfde missie kan geen dubbele XP opleveren. Annuleren,
-trackingverlies of een ongeldige callback levert geen beloning op.
+Het glitch-ID is de document-ID. Een tweede poging overschrijft de eerste
+tijd niet. Flutter leidt de beloning en de nieuwe wereldstabiliteit af uit
+de bijgewerkte Firestore-gegevens.
 
 ## Haalbaarheid en afbakening
 
@@ -83,5 +84,5 @@ De echte camera-ervaring vereist nog een geldige Vuforia-sleutel en
 end-to-endtests op Android.
 
 De Flutter-interface is cross-platform opgezet. De eerste Unity-integratie is
-op Android gericht. iOS AR is een mogelijke uitbreiding, geen afgerond onderdeel
-van deze versie. Ook online accounts en cloudopslag vallen buiten deze versie.
+op Android gericht. De mobiele runner bevat ook een iOS-configuratie. De
+Firebase-keten moet op een fysiek toestel samen met de camera worden getest.

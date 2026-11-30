@@ -1,84 +1,99 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
-import 'package:reality_exe/models/ar_result.dart';
-import 'package:reality_exe/repositories/sqlite_progress_repository.dart';
+import 'package:reality_exe/data/glitches.dart';
+import 'package:reality_exe/models/player_progress.dart';
+import 'package:reality_exe/models/repair_record.dart';
+import 'package:reality_exe/repositories/legacy_progress_repository.dart';
 import 'package:reality_exe/services/game_service.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'support/memory_progress_repository.dart';
+
 void main() {
-  sqfliteFfiInit();
-  late GameService game;
-  late Database db;
-  setUp(() async {
-    db = await databaseFactoryFfi.openDatabase(
-      inMemoryDatabasePath,
-      options: OpenDatabaseOptions(
-        version: 1,
-        onCreate: SqliteProgressRepository.createTables,
-      ),
-    );
-    game = GameService(SqliteProgressRepository(db));
-    await game.load();
-  });
-  tearDown(() async {
-    game.dispose();
-    await db.close();
-  });
-
-  test('Missies bewaren, XP maar één keer geven en opnieuw laden', () async {
+  test('Firestore-updates bepalen XP, level en wereldstabiliteit', () async {
+    final repository = MemoryProgressRepository();
+    final game = GameService(repository)..watchProgress();
+    addTearDown(repository.close);
+    addTearDown(game.dispose);
+    await pumpEventQueue();
     expect(game.progress.stability, 0);
-    const result = ArResult(glitchId: 'glitch_001', durationSeconds: 12);
-    expect(await game.completeMission(result), isTrue);
-    expect(await game.completeMission(result), isFalse);
-    expect(game.progress.xp, 100);
-    expect(game.progress.stability, 33);
-    await game.completeMission(
-      const ArResult(glitchId: 'glitch_002', durationSeconds: 20),
-    );
-    await game.completeMission(
-      const ArResult(glitchId: 'glitch_003', durationSeconds: 30),
-    );
-    final reopened = GameService(SqliteProgressRepository(db));
-    await reopened.load();
-    expect(reopened.progress.xp, 450);
-    expect(reopened.progress.level, 3);
-    expect(reopened.progress.stability, 100);
-    expect(reopened.progress.repairs.length, 3);
-    reopened.dispose();
+
+    final records = [
+      for (final glitch in glitches)
+        RepairRecord(
+          glitchId: glitch.id,
+          repairedAt: DateTime(2026),
+          durationSeconds: 12,
+        ),
+    ];
+    repository.publish(PlayerProgress(repairs: [...records, records.first]));
+    await pumpEventQueue();
+    expect(game.progress.xp, 450);
+    expect(game.progress.level, 3);
+    expect(game.progress.stability, 100);
   });
 
-  test('Naam opslaan, valideren en reset behoudt naam', () async {
+  test('Naam opslaan, valideren en bewaren bij wissen van voortgang', () async {
+    final repository = MemoryProgressRepository();
+    final game = GameService(repository)..watchProgress();
+    addTearDown(repository.close);
+    addTearDown(game.dispose);
+    await pumpEventQueue();
+    await expectLater(game.renameAgent('x'), throwsFormatException);
     await game.renameAgent('  Seppe  ');
-    await game.completeMission(
-      const ArResult(glitchId: 'glitch_001', durationSeconds: 1),
-    );
     await game.resetProgress();
+    await pumpEventQueue();
     expect(game.progress.agentName, 'Seppe');
     expect(game.progress.xp, 0);
-    await expectLater(game.renameAgent('x'), throwsFormatException);
   });
 
-  test('Onbekende missie of ongeldige tijd wijzigt geen voortgang', () async {
-    await expectLater(
-      game.completeMission(
-        const ArResult(glitchId: 'fake', durationSeconds: 5),
-      ),
-      throwsFormatException,
-    );
-    await expectLater(
-      game.completeMission(
-        const ArResult(glitchId: 'glitch_001', durationSeconds: -1),
-      ),
-      throwsFormatException,
-    );
-    expect(game.progress.xp, 0);
-    expect(game.isSaving, isFalse);
-  });
+  test(
+    'Oude SQLite-voortgang kan worden ingelezen zonder ze te wissen',
+    () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final previousPreferences = SharedPreferencesAsyncPlatform.instance;
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      addTearDown(
+        () => SharedPreferencesAsyncPlatform.instance = previousPreferences,
+      );
+      sqfliteFfiInit();
+      databaseFactory = databaseFactoryFfi;
+      final directory = await Directory.systemTemp.createTemp(
+        'reality-legacy-test',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      await databaseFactory.setDatabasesPath(directory.path);
+      final database = await databaseFactory.openDatabase(
+        '${directory.path}/reality_exe.db',
+      );
+      await database.execute(
+        'CREATE TABLE repairs (glitch_id TEXT PRIMARY KEY, repaired_at TEXT, duration_seconds INTEGER)',
+      );
+      await database.execute(
+        'CREATE TABLE settings (name TEXT PRIMARY KEY, value TEXT)',
+      );
+      await database.insert('settings', {
+        'name': 'agent_name',
+        'value': 'Agent Test',
+      });
+      await database.insert('repairs', {
+        'glitch_id': 'glitch_001',
+        'repaired_at': '2026-10-31T08:00:00Z',
+        'duration_seconds': 21,
+      });
+      await database.close();
 
-  test('Database bewaakt unieke missies ook buiten de service', () async {
-    const result = ArResult(glitchId: 'glitch_001', durationSeconds: 4);
-    await game.completeMission(result);
-    final repair = game.progress.repairs.first;
-    await game.repository.saveRepair(repair);
-    expect((await game.repository.load()).repairs.length, 1);
-  });
+      final legacy = LegacyProgressRepository('demo-reality-exe');
+      final progress = await legacy.load();
+      expect(progress?.agentName, 'Agent Test');
+      expect(progress?.repairs.single.durationSeconds, 21);
+      await legacy.markImported();
+      expect(await legacy.load(), isNull);
+      expect(await databaseFactory.databaseExists(database.path), isTrue);
+    },
+  );
 }

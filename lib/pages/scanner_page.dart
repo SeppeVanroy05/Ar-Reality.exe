@@ -8,7 +8,7 @@ import '../widgets/page_intro.dart';
 
 class ScannerPage extends StatefulWidget {
   final GameService game;
-  final ArPageBuilder? arPageBuilder;
+  final MissionPageBuilder? arPageBuilder;
   final Glitch? initialGlitch;
   const ScannerPage({
     super.key,
@@ -23,8 +23,6 @@ class ScannerPage extends StatefulWidget {
 class _ScannerPageState extends State<ScannerPage> {
   late Glitch _selected;
   bool _busy = false;
-  ArResult? _pendingResult;
-  String? _error;
   @override
   void initState() {
     super.initState();
@@ -32,26 +30,24 @@ class _ScannerPageState extends State<ScannerPage> {
   }
 
   Future<void> _start() async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
+    setState(() => _busy = true);
     try {
-      // Bij opslagfout houden we het resultaat bij. Opnieuw proberen start geen nieuwe missie.
-      _pendingResult ??= await Navigator.of(context).push<ArResult>(
-        MaterialPageRoute(builder: (_) => widget.arPageBuilder!(_selected)),
+      final previousDuration = widget.game.progress
+          .repairFor(_selected.id)
+          ?.durationSeconds;
+      final result = await Navigator.of(context).push<ArResult>(
+        MaterialPageRoute(
+          builder: (_) => widget.arPageBuilder!(_selected, previousDuration),
+        ),
       );
-      if (_pendingResult == null) return;
-      final firstTime = await widget.game.completeMission(_pendingResult!);
-      _pendingResult = null;
-      if (!mounted) return;
+      if (result == null || !mounted) return;
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
           icon: const Icon(Icons.check_circle_outline, size: 40),
           title: const Text('Glitch hersteld!'),
           content: Text(
-            firstTime
+            result.newRepair
                 ? '+${_selected.xp} XP. Je voortgang is opgeslagen.'
                 : 'Mooi gedaan. Je kreeg de XP voor deze missie al eerder.',
           ),
@@ -63,12 +59,6 @@ class _ScannerPageState extends State<ScannerPage> {
           ],
         ),
       );
-    } catch (_) {
-      if (mounted) {
-        setState(
-          () => _error = 'Opslaan of starten is niet gelukt. Probeer opnieuw.',
-        );
-      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -77,6 +67,7 @@ class _ScannerPageState extends State<ScannerPage> {
   @override
   Widget build(BuildContext context) {
     final available = widget.arPageBuilder != null;
+    final previous = widget.game.progress.repairFor(_selected.id);
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
@@ -116,7 +107,7 @@ class _ScannerPageState extends State<ScannerPage> {
           items: glitches
               .map((g) => DropdownMenuItem(value: g, child: Text(g.name)))
               .toList(),
-          onChanged: _busy || _pendingResult != null
+          onChanged: _busy
               ? null
               : (value) => setState(() => _selected = value!),
         ),
@@ -139,20 +130,16 @@ class _ScannerPageState extends State<ScannerPage> {
         ),
         const SizedBox(height: 16),
         Text(_selected.instruction),
+        if (previous != null)
+          Text(
+            'Tijduitdaging: versla je vorige tijd van ${previous.durationSeconds} seconden.',
+          ),
         const SizedBox(height: 16),
         const Text(
           '1. Toon de kaart op een tweede scherm of druk ze af.\n'
           '2. Zorg voor voldoende licht en houd de volledige kaart in beeld.\n'
           '3. Houd de kaart zichtbaar terwijl je de 3D-puzzel oplost.',
         ),
-        if (_error != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 16),
-            child: Text(
-              _error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          ),
         const SizedBox(height: 24),
         FilledButton.icon(
           onPressed: available && !_busy ? _start : null,
@@ -163,13 +150,7 @@ class _ScannerPageState extends State<ScannerPage> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.view_in_ar),
-          label: Text(
-            _busy
-                ? 'Even wachten…'
-                : _pendingResult != null
-                ? 'Opslaan opnieuw proberen'
-                : 'Start AR-missie',
-          ),
+          label: Text(_busy ? 'Even wachten…' : 'Start AR-missie'),
         ),
         const SizedBox(height: 12),
         const Text(

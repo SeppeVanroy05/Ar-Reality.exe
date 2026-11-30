@@ -7,6 +7,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  firebase_core: '>=4.10.0 <4.11.0'
   reality_exe:
     path: ../
   flutter_embed_unity: 2.0.0

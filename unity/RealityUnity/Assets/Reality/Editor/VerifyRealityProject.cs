@@ -98,6 +98,15 @@ public static class VerifyRealityProject
             Check(target.GetComponent<TargetTracking>().mission == bootstrap.bridge.missions[i], "tracking gekoppeld");
         }
         DatabaseTargetSetup.RequireConfiguredTargets();
+        var arBridge = bootstrap.bridge;
+        arBridge.Ready = true;
+        arBridge.BeginMission("{\"type\":\"start\",\"version\":1,\"glitchId\":\"glitch_001\","
+            + "\"sessionId\":\"replay-test\",\"previousDuration\":17}");
+        Check(arBridge.ActiveMission == arBridge.missions[0] && arBridge.PreviousDuration == 17,
+            "vorige Firestore-tijd komt aan bij de juiste AR-missie");
+        arBridge.EndMission("");
+        Check(arBridge.ActiveMission == null && arBridge.PreviousDuration == -1,
+            "volgende sessie begint zonder vorige tijd");
         Debug.Log("REALITY TESTS PASSED: " + checks + " controles en bestaande XML/DAT-database gecontroleerd.");
         // Open opnieuw zonder de testwijzigingen op te slaan.
         EditorSceneManager.OpenScene("Assets/Reality/Scenes/Training.unity");

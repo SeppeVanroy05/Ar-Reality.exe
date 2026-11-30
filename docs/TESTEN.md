@@ -1,5 +1,24 @@
 # Testresultaten en toestelcheck
 
+## Firebase-update van 30 november 2026
+
+| Controle | Resultaat |
+| --- | --- |
+| Flutter 3.44.0 · analyse en Dart- en widgettests | Beide Flutter-apps geanalyseerd. Negen tests geslaagd. |
+| Unity · editorcontroles | 36 controles geslaagd, inclusief het doorgeven van de vorige Firestore-tijd aan de juiste missie. |
+| Firebase Emulator Suite | E-mailregistratie, aanmelden, regels per UID, REST-write met serverdatum, herhaling en reset gecontroleerd. |
+| Firebase-cloud en Chrome | Registratie, profielwijziging, afmelden en live verwerking van een herstelling gecontroleerd. |
+| Unity C# en Firebase-cloud | Het echte Unity REST-verzoek kan bewaren. De herhaling wordt als bestaande herstelling bevestigd. |
+| Web-release en Android-debugbuild | Beide builds geslaagd. De Android-APK bevat Unity, Vuforia en de Image Target-database. |
+| iPhone-releasebuild | Geslaagd zonder toestelondertekening. De appbundel bevat Unity, Vuforia en de Image Target-database. |
+| AR-camera en volledige Firebase-keten op een toestel | Te testen op een fysieke telefoon met Vuforia-licentie. |
+
+Voor de toesteltest maak je een account, speel je een missie uit en controleer je
+de herstelling vanuit het dashboard en Firestore. Open met hetzelfde account
+de missie opnieuw. Unity toont de eerste opgeslagen tijd als doel. Controleer
+na de tweede poging dat de eerste tijd en XP gelijk blijven. Meld je daarna aan
+met een tweede account en controleer dat de eerdere missie daar nog actief is.
+
 ## Spelupdate van 30 oktober 2026
 
 | Controle | Resultaat |

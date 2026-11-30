@@ -7,7 +7,8 @@ import '../models/glitch.dart';
 class ArBridge {
   final Glitch glitch;
   final String sessionId;
-  bool _completed = false;
+  int? _durationSeconds;
+  bool _saved = false;
   ArBridge(this.glitch) : sessionId = _newSessionId();
 
   static String _newSessionId() {
@@ -18,32 +19,64 @@ class ArBridge {
     ).join();
   }
 
-  String get startMessage => jsonEncode({
-    'type': 'start',
+  Map<String, Object> get _session => {
     'version': 1,
     'glitchId': glitch.id,
     'sessionId': sessionId,
+  };
+
+  String startMessage({int? previousDuration}) => jsonEncode({
+    'type': 'start',
+    ..._session,
+    'previousDuration': previousDuration ?? -1,
   });
 
-  ArResult? readResult(String message) {
-    try {
-      final data = jsonDecode(message);
-      if (data is! Map<String, dynamic>) return null;
-      if (_completed ||
-          data['type'] != 'completed' ||
-          data['version'] != 1 ||
-          data['glitchId'] != glitch.id ||
-          data['sessionId'] != sessionId ||
-          data['steps'] != glitch.steps ||
-          data['durationSeconds'] is! int) {
-        return null;
-      }
-      final seconds = data['durationSeconds'] as int;
-      if (seconds < 0 || seconds > 86400) return null;
-      _completed = true;
-      return ArResult(glitchId: glitch.id, durationSeconds: seconds);
-    } on FormatException {
+  bool matchesSession(Map<String, dynamic> data) =>
+      data['version'] == 1 &&
+      data['glitchId'] == glitch.id &&
+      data['sessionId'] == sessionId;
+
+  bool acceptCompletion(Map<String, dynamic> data) {
+    final seconds = data['durationSeconds'];
+    if (_durationSeconds != null ||
+        data['type'] != 'completed' ||
+        !matchesSession(data) ||
+        data['steps'] != glitch.steps ||
+        seconds is! int ||
+        seconds < 0 ||
+        seconds > 86400) {
+      return false;
+    }
+    _durationSeconds = seconds;
+    return true;
+  }
+
+  String saveMessage({
+    required String projectId,
+    required String uid,
+    required String idToken,
+  }) => jsonEncode({
+    ..._session,
+    'projectId': projectId,
+    'uid': uid,
+    'idToken': idToken,
+  });
+
+  ArResult? acceptSave(Map<String, dynamic> data) {
+    final duration = _durationSeconds;
+    final newRepair = data['newRepair'];
+    if (_saved ||
+        duration == null ||
+        data['type'] != 'saved' ||
+        !matchesSession(data) ||
+        newRepair is! bool) {
       return null;
     }
+    _saved = true;
+    return ArResult(
+      glitchId: glitch.id,
+      durationSeconds: duration,
+      newRepair: newRepair,
+    );
   }
 }

@@ -1,6 +1,8 @@
 {
   "dependencies": {
     "com.ptc.vuforia.engine": "https://github.com/mcloots/vuforia_package_11.4.4.git#7df19420a497bf4bfd02dc9dfb2686a2e7012e35",
+    "com.unity.xr.arfoundation": "6.3.1",
+    "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.unity.ugui": "2.0.0",
     "com.unity.inputsystem": "1.11.2",
     "com.unity.modules.physics": "1.0.0",

@@ -8,5 +8,6 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Reality/Scenes/RealityAR.unity
     guid: a109ab59ae2004efda0b8f7bb6ce60ee
-  m_configObjects: {}
+  m_configObjects:
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 650ef47193c3e42f8acb7f7060b52820, type: 2}
   m_UseUCBPForAssetBundles: 0

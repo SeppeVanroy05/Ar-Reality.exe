@@ -1,11 +1,20 @@
 import 'package:flutter/material.dart';
 import '../data/glitches.dart';
+import '../models/player_progress.dart';
+import '../repositories/legacy_progress_repository.dart';
 import '../services/game_service.dart';
 import '../widgets/page_intro.dart';
 
 class ProfilePage extends StatefulWidget {
   final GameService game;
-  const ProfilePage({super.key, required this.game});
+  final LegacyProgressRepository? legacy;
+  final Future<void> Function()? onSignOut;
+  const ProfilePage({
+    super.key,
+    required this.game,
+    this.legacy,
+    this.onSignOut,
+  });
   @override
   State<ProfilePage> createState() => _ProfilePageState();
 }
@@ -13,14 +22,39 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
+  late String _lastName;
+  PlayerProgress? _legacyProgress;
   bool _saving = false;
   String? _error;
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(
-      text: widget.game.progress.agentName,
-    );
+    _lastName = widget.game.progress.agentName;
+    _nameController = TextEditingController(text: _lastName);
+    _loadLegacy();
+  }
+
+  @override
+  void didUpdateWidget(ProfilePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final name = widget.game.progress.agentName;
+    if (name != _lastName && _nameController.text.trim() == _lastName) {
+      _nameController.text = name;
+    }
+    _lastName = name;
+  }
+
+  Future<void> _loadLegacy() async {
+    try {
+      final progress = await widget.legacy?.load();
+      if (mounted && progress != null) {
+        setState(() => _legacyProgress = progress);
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'Eerdere voortgang kon niet worden gelezen.');
+      }
+    }
   }
 
   @override
@@ -46,6 +80,56 @@ class _ProfilePageState extends State<ProfilePage> {
       if (mounted) {
         setState(() => _error = 'Opslaan is niet gelukt. Probeer opnieuw.');
       }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _importLegacy() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Eerdere voortgang importeren?'),
+        content: const Text(
+          'Koppel de voortgang van dit toestel of deze browser aan je huidige account.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuleren'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Importeren'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await widget.game.importProgress(_legacyProgress!);
+      await widget.legacy!.markImported();
+      if (mounted) setState(() => _legacyProgress = null);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Importeren is niet gelukt.');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _signOut() async {
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await widget.onSignOut!();
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Afmelden is niet gelukt.');
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -138,15 +222,19 @@ class _ProfilePageState extends State<ProfilePage> {
                 : null,
           ),
         ),
-        if (_error != null)
-          Text(
-            _error!,
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
         FilledButton(
           onPressed: _saving ? null : _saveName,
           child: Text(_saving ? 'Even wachten…' : 'Naam opslaan'),
         ),
+        if (widget.onSignOut != null)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: _saving ? null : _signOut,
+              icon: const Icon(Icons.logout),
+              label: const Text('Afmelden'),
+            ),
+          ),
         const SizedBox(height: 28),
         Text(
           'Missiegeschiedenis',
@@ -176,10 +264,20 @@ class _ProfilePageState extends State<ProfilePage> {
           icon: const Icon(Icons.restart_alt),
           label: const Text('Voortgang wissen'),
         ),
-        const SizedBox(height: 12),
-        const Text(
-          'Je profiel staat lokaal op dit toestel. Er is nog geen online account of synchronisatie.',
-        ),
+        if (_legacyProgress != null)
+          OutlinedButton.icon(
+            onPressed: _saving ? null : _importLegacy,
+            icon: const Icon(Icons.file_download_outlined),
+            label: const Text('Eerdere voortgang importeren'),
+          ),
+        if (_error != null)
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              _error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ),
       ],
     );
   }

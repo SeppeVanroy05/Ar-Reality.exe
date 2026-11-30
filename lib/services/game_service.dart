@@ -1,51 +1,37 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
-import '../data/glitches.dart';
-import '../models/ar_result.dart';
+
 import '../models/player_progress.dart';
-import '../models/repair_record.dart';
 import '../repositories/progress_repository.dart';
 
-// Gedeelde spelregels. Geen databasecode en geen widgets in deze klasse.
 class GameService extends ChangeNotifier {
-  final ProgressRepository repository;
-  PlayerProgress _progress = const PlayerProgress();
-  bool _isSaving = false;
-  PlayerProgress get progress => _progress;
-  bool get isSaving => _isSaving;
+  final ProgressRepository _repository;
+  StreamSubscription<PlayerProgress>? _subscription;
 
-  GameService(this.repository);
+  GameService(this._repository);
 
-  Future<void> load() async {
-    _progress = await repository.load();
+  PlayerProgress? _progress;
+  PlayerProgress get progress => _progress!;
+  bool get hasProgress => _progress != null;
+  bool _hasLoadError = false;
+  bool get hasLoadError => _hasLoadError;
+
+  void watchProgress() {
+    _subscription?.cancel();
+    _subscription = _repository.watch().listen(
+      (progress) {
+        _progress = progress;
+        _hasLoadError = false;
+        notifyListeners();
+      },
+      onError: (Object error) {
+        _hasLoadError = true;
+        notifyListeners();
+      },
+    );
+    _hasLoadError = false;
     notifyListeners();
-  }
-
-  Future<bool> completeMission(ArResult result) async {
-    if (_isSaving) {
-      throw StateError('Er worden al gegevens opgeslagen. Probeer opnieuw.');
-    }
-    if (!glitches.any((g) => g.id == result.glitchId) ||
-        result.durationSeconds < 0 ||
-        result.durationSeconds > 86400) {
-      throw const FormatException('Ongeldig missieresultaat.');
-    }
-    if (_progress.isRepaired(result.glitchId)) return false;
-    _isSaving = true;
-    notifyListeners();
-    try {
-      await repository.saveRepair(
-        RepairRecord(
-          glitchId: result.glitchId,
-          repairedAt: DateTime.now(),
-          durationSeconds: result.durationSeconds,
-        ),
-      );
-      await load();
-      return true;
-    } finally {
-      _isSaving = false;
-      notifyListeners();
-    }
   }
 
   Future<void> renameAgent(String value) async {
@@ -53,12 +39,17 @@ class GameService extends ChangeNotifier {
     if (name.length < 2 || name.length > 24) {
       throw const FormatException('Gebruik 2 tot 24 tekens.');
     }
-    await repository.saveAgentName(name);
-    await load();
+    await _repository.saveAgentName(name);
   }
 
-  Future<void> resetProgress() async {
-    await repository.reset();
-    await load();
+  Future<void> resetProgress() => _repository.reset();
+
+  Future<void> importProgress(PlayerProgress legacy) =>
+      _repository.importProgress(legacy);
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
   }
 }

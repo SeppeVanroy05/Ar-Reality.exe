@@ -1,7 +1,4 @@
-import 'package:flutter/material.dart';
-import 'app.dart';
+import 'firebase_bootstrap.dart';
+import 'firebase_options.dart';
 
-void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-  runApp(const RealityApp());
-}
+Future<void> main() => runRealityApp(DefaultFirebaseOptions.currentPlatform);

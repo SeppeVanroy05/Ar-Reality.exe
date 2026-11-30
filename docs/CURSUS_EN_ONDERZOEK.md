@@ -1,79 +1,55 @@
-# Koppeling met de cursus en onderzoek
+# Koppeling met de cursus en de projectvereisten
 
-Bron: https://itf-mobiledevelopment.netlify.app/flutter/ (bekeken op 27 oktober 2026).
-Ook de Flutter-integratiepagina onder Vuforia en de aangeleverde Unity-workshops
-zijn bekeken. De MAUI/Azure-bestanden in Archive(1) gaan over andere technologie
-en zijn niet als Flutter-architectuur overgenomen.
+De vereisten komen uit de presentatie *MobileDevelopmentAR*, pagina 25. De implementatie
+is vergeleken met de hoofdstukken Flutter, Unity en Vuforia en de drie Flutter-workshops.
 
-## Flutter-hoofdstukken
+## Projectvereisten in REALITY.EXE
 
-| Onderdeel uit de cursus | Toepassing |
+| Vereiste | Implementatie |
 | --- | --- |
-| Introduction / Get started | Gewoon Flutter-project; cursusversie 3.44.0 |
-| Creating your first App | main, MaterialApp, Scaffold en aparte paginaklassen |
-| Designing the UI with Widgets | Row, Column, Expanded, Padding, Card en herbruikbare widgets |
-| Building a Stateful App | setState, modellen, dropdown en TextEditingController |
-| Firebase project and Firestore | Onderzocht; bewust lokale opslag volgens jullie voorstel |
-| Firebase Authentication | Onderzocht; geen online account nodig voor de lokale MVP |
-| Firestore data in a ListView | Repository-scheiding toegepast; lokale lijst in plaats van Firestore-stream |
-| Forms and validation | Profielnaam met Form, GlobalKey, validator en opslagfeedback |
-| Firestore security rules | Niet van toepassing zonder Firebase; nodig bij latere cloudversie |
-| Architecture and state management | models/pages/repositories/services, ChangeNotifier voor gedeelde voortgang |
-| Material 3 design | Eén centraal thema, ColorScheme en standaard Material-widgets |
-| Responsive and adaptive UI | SafeArea, beperkte inhoudsbreedte, NavigationBar en NavigationRail |
-| Accessibility | Labels, tekst bij status, schaalbare layout en schermtests met grote tekst |
-| Debugging | flutter analyze, gerichte tests en concrete foutmeldingen |
-| Workshop 1: Match Maker | Kleine widgets, heldere mappenstructuur en scrollbare inhoud |
+| Zelfgekozen onderwerp | Drie oorspronkelijke puzzels rond fouten in een simulatie. |
+| Minstens één AR-vorm in Unity en Vuforia | Drie fysieke kaarten met Vuforia Image Targets. Elke 3D-puzzel staat onder haar eigen target. |
+| Firebase Authentication en een Firestore NoSQL-database | Registreren, aanmelden en afmelden met e-mail en wachtwoord. Profielen en herstellingen staan per Firebase UID in Firestore. |
+| Firestore lezen binnen de AR-ervaring | Flutter deelt de opgeslagen tijd met Unity. Bij een herkansing wordt die tijd het doel van de 3D-puzzel en vergelijkt Unity beide speeltijden. |
+| Firestore schrijven vanuit de AR-ervaring | Na drie opgeloste fases schrijft Unity de herstelling via de Firestore REST API. Flutter levert op dat moment een vers ID-token. |
+| Unity geïntegreerd in Flutter en gegevensuitwisseling | De scanner opent Unity via Flutter Embed. Beide kanten sturen JSON met een sessie-ID. Flutter toont de uitkomst na de Firestore-bevestiging. |
+| Professionele Flutter-interface | Gedeeld Material 3-thema, duidelijke missie- en laadstatussen, invoervalidatie en adaptieve navigatie. |
+| Modulaire code | Flutter splitst modellen, pagina’s, widgets, services en repositories. Unity splitst puzzels, invoer, tracking, HUD en Firestore-communicatie. |
 
-De Firebase-hoofdstukken behandelen een online voorbeeldapp. Dat betekent niet
-dat Firebase nodig is voor elke app. Dit project volgt jullie keuze voor lokale
-opslag. Als de docent Firebase afzonderlijk verplicht stelt, moet die uitbreiding
-nog toegevoegd worden; we doen niet alsof login of cloudopslag al aanwezig is.
+## Flutter-hoofdstukken en workshops
 
-## Unity-workshops
+| Cursusonderdeel | Toepassing in dit project |
+| --- | --- |
+| Introduction, Get started en Creating your first app | Flutter 3.44.0, `MaterialApp`, `Scaffold`, aparte pagina’s en gedeelde widgets. |
+| Designing the UI with Widgets, Building a Stateful App en workshop 1 | Widgets en formulieren met lokale schermstatus in `setState`, onder meer de scanner en filters. |
+| Firebase project and Firestore, Firebase Authentication en workshop 2 | Configuratie met FlutterFire CLI, `AuthService`, een auth gate met `StreamBuilder`, registratie, profiel en afmelden. |
+| Firestore data in a ListView | Een repository luistert in realtime naar het profiel en de op datum gesorteerde herstellingen. De missiegeschiedenis toont updates uit Firestore. |
+| Forms and validation | `Form`, validators, controllers en opslagfeedback bij aanmelden, registreren en het wijzigen van de agentnaam. |
+| Firestore security rules | Profiel en herstellingen zijn toegankelijk voor hun eigenaar. Regels controleren toegestane velden, missie-ID en duur. |
+| Architecture and state management | Aparte verantwoordelijkheid per laag. `GameService` geeft veranderingen door met `ChangeNotifier`. |
+| Material 3, Responsive and adaptive UI, Accessibility en Debugging | Centraal thema, SafeArea, NavigationBar en NavigationRail, tekstlabels, tests met grote tekst, analyse en foutmeldingen. |
+| Workshop 3 | JSON van Flutter naar Unity, raycasting naar 3D-colliders, een vers Firebase ID-token, een REST-write vanuit C# en pas daarna een opslagbevestiging aan Flutter. |
 
-Workshop 1 gebruikt Vuforia Image Targets, 3D-inhoud, MonoBehaviour, Start/Update
-en een Android-build met IL2CPP en ARM64. Die basis past bij REALITY.EXE.
-Workshop 3-1 behandelt onder meer raycasting, colliders en beweging met sinus en
-cosinus. Die technieken gebruiken we voor tikken op objecten en het bewegende wezen.
+## Unity en Vuforia
 
-Cylinder Targets en Model Targets uit workshop 3 zijn onderzocht, maar niet
-gekozen: onze missies zijn gekoppeld aan vlakke kaarten. Model Targets vragen
-bijkomende objecten en voorbereiding zonder duidelijke meerwaarde voor deze MVP.
-
-## Vergelijking AR flavors
-
-| Optie | Past bij dit idee? | Beslissing |
-| --- | --- | --- |
-| Image Targets | Ja: goedkoop af te drukken, voorspelbaar anker per missie | Gekozen |
-| Cylinder Targets | Alleen zinvol met bijvoorbeeld blikken of flessen | Niet nodig voor vlakke kaarten |
-| Model Targets | Interessant voor herkenning van een echt 3D-object | Buiten deze MVP |
-| Plaatsing op een vlak zonder marker | Interessant, maar verandert de opdracht en opzet | Mogelijke latere uitbreiding |
-
-Dit zijn ontwerpkeuzes voor dit project, geen algemene rangschikking van AR-technieken.
-
-## Onderzochte technische risico's
-
-| Vraag | Huidige bevinding | Nog te controleren |
-| --- | --- | --- |
-| Compileert de Unity-code? | Ja, met Unity 6000.3.24f1 en Vuforia 11.4.4 | Nieuwe wijzigingen opnieuw controleren |
-| Werken de puzzelregels? | 34 geautomatiseerde controles geslaagd | Volledige bediening in Play Mode |
-| Kan Unity voor Flutter exporteren? | Android-export geslaagd met Flutter Embed | Cameraketen op echt toestel |
-| Hoe werkt de communicatie? | JSON met versie, missie en unieke sessie; Dart-contract getest | Callback van native Unity op toestel |
-| Hoe bewaren we voortgang? | SQLite met unieke missie-ID; tests slagen | Herstart van geïnstalleerde mobiele app |
-| Wat gebeurt bij trackingverlies? | Unity blokkeert tikken en verbergt 3D-inhoud | Verlies en herdetectie met echte kaart |
-| Herkent Vuforia de leskaarten voldoende? | Image Targets als From Database in de scène | Licht, hoek, afstand en kaartkwaliteit op toestel |
+- De Unity-projectstructuur volgt de basislessen met GameObjects, transforms, componenten,
+  MonoBehaviour, materialen, colliders en scènes. De eigen puzzels gebruiken animatie en geluid.
+- Vuforia 11.4.4 komt uit de Git-package van de cursus. De drie kaartafbeeldingen zitten als
+  **From Database**-targets in de Vuforia Device Database. De Unity-scène bevat een ARCamera.
+- De Android-runner gebruikt Flutter Embed 2.0.0, AR Foundation, OpenGLES3,
+  IL2CPP en ARM64. Impeller staat in de Android-runner uit zoals in het
+  hoofdstuk Flutter integration. Vuforia verzorgt de tracking in de scène.
+- De Unity-les over Firestore gebruikt HTTP vanuit C#. De app past dat toe op
+  herstellingen onder de ingelogde UID. De Firestore-regels gelden ook voor Unity.
+- Vlakke kaarten passen bij beeldherkenning. Objectherkenning vraagt een echt 3D-object
+  als anker. Locatie-AR vraagt een plaatsgebonden spel. De projectfiche vraagt één werkende
+  AR-vorm en de drie kaarten gebruiken die vorm in drie verschillende puzzels.
 
 ## Bronnen
 
-- Cursus: https://itf-mobiledevelopment.netlify.app/flutter/
-- Architectuur: https://itf-mobiledevelopment.netlify.app/flutter/architecture-state-management
-- Flutter/Unity-cursus: https://itf-mobiledevelopment.netlify.app/vuforia/flutter-integration
-- Embed Unity 2.0.0: https://pub.dev/packages/flutter_embed_unity/versions/2.0.0
-- Officieel pluginvoorbeeld: https://github.com/learntoflutter/flutter_embed_unity
-- Vuforia-package uit de les: https://github.com/mcloots/vuforia_package_11.4.4
-- Image Targets volgens de cursus: https://itf-mobiledevelopment.netlify.app/vuforia/single-image-tracking
-- SQLite-plugin: https://pub.dev/packages/sqflite
-- Browseropslag: https://pub.dev/packages/shared_preferences
-
-De pluginversies en de Vuforia Git-revisie zijn vastgelegd in de projectbestanden.
+- [Cursuswebsite met Flutter, Unity en Vuforia](https://itf-mobiledevelopment.netlify.app/)
+- [Workshop 2 · Firebase in Flutter](https://itf-mobiledevelopment.netlify.app/flutter/workshop-2-firebase-swiping)
+- [Workshop 3 · Flutter, Unity en Firestore](https://itf-mobiledevelopment.netlify.app/flutter/workshop-3-unity-ar-firestore)
+- [Unity · Firebase en Firestore](https://itf-mobiledevelopment.netlify.app/unity/firebase-firestore)
+- [Vuforia · Single image tracking](https://itf-mobiledevelopment.netlify.app/vuforia/single-image-tracking)
+- [Vuforia · Flutter integration](https://itf-mobiledevelopment.netlify.app/vuforia/flutter-integration)

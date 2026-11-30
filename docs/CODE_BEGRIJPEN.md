@@ -2,9 +2,9 @@
 
 ## 1. Begin bij main.dart
 
-`lib/main.dart` start Flutter en opent `RealityApp`. In `app.dart` wordt de opslag
-geopend en de voortgang geladen. Tijdens het laden zie je een laadindicator.
-Bij een fout zie je een melding met een knop om opnieuw te proberen.
+`lib/main.dart` initialiseert Firebase via `firebase_bootstrap.dart` en opent
+`RealityApp`. `AuthGate` volgt met een `StreamBuilder` de aanmeldstatus. Na
+aanmelden wordt voor die UID de Firestore-voortgang geladen.
 
 De versie in `ar_mobile/lib/main.dart` start dezelfde `RealityApp`, maar geeft
 ook een functie mee die het Unity-scherm kan maken. Daardoor hoeven we de zes
@@ -33,9 +33,9 @@ filter of een laadstatus. `setState` laat Flutter dat scherm opnieuw tekenen.
 
 ## 4. Waar staan de spelregels?
 
-`GameService` bevat gedeelde spelregels. Bijvoorbeeld: een bekende missie mag
-maar één keer XP geven. De service erft van `ChangeNotifier`. Dat is een kleine
-Flutter-klasse die kan melden dat gegevens zijn veranderd.
+`GameService` volgt de Firestore-stream en stuurt de nieuwe voortgang door via
+`ChangeNotifier`. `PlayerProgress` leidt de spelstatus af uit de herstellingen.
+Het vaste Firestore-document per missie bewaakt de eenmalige XP-beloning.
 
 `ListenableBuilder` in de hoofdpagina luistert naar die melding. Het dashboard,
 profiel en de andere pagina's gebruiken daarna dezelfde bijgewerkte voortgang.
@@ -46,13 +46,10 @@ losse XP-teller die per ongeluk kan afwijken van de missiestatus.
 
 ## 5. Wat doet een repository?
 
-Een repository leest en schrijft gegevens. De schermen schrijven zelf geen SQL.
-`SqliteProgressRepository` bewaart herstellingen in de tabel `repairs` en de naam
-in `settings`. `BrowserProgressRepository` biedt dezelfde methodes voor web.
-
-`ProgressRepository` is de afspraak die beide klassen volgen: laden, herstelling
-bewaren, naam bewaren, voortgang wissen en sluiten. Die kleine abstracte klasse
-is hier nuttig omdat er echt twee vormen van opslag zijn.
+Een repository leest en schrijft gegevens. `FirestoreProgressRepository`
+luistert naar `users/{uid}` en `users/{uid}/repairs`, sorteert de
+missiegeschiedenis en bewaart de agentnaam. `LegacyProgressRepository` leest
+eventuele voortgang uit de oude app voor een eenmalige import.
 
 ## 6. Wat betekent async/await?
 
@@ -68,19 +65,19 @@ een `setState` op een pagina die de gebruiker al gesloten heeft.
 
 1. Je kiest Mini Black Hole op de Flutter-detailpagina.
 2. De scanner vraagt de mobiele runner om het Unity-scherm te openen.
-3. Unity meldt dat het klaar is; Flutter stuurt de missie-ID en een nieuwe sessie-ID.
+3. Unity meldt dat het klaar is. Flutter stuurt de missie-ID, een nieuwe sessie-ID en de vorige speeltijd uit Firestore als doel bij een herkansing.
 4. Vuforia herkent de kaart. Unity plaatst het zwarte gat op het Image Target.
 5. `PointerInput` schiet een onzichtbare straal vanuit de camera door je tikpositie.
 6. Een `TapTarget` op de collider geeft de tik door aan `BlackHoleMission`.
 7. De puzzel controleert timing en ladingen. Drie verzegelde kernen melden voltooiing.
 8. `RealityBridge` stuurt een JSON-bericht naar Flutter.
 9. `ArBridge` controleert of missie, sessie en aantal stappen kloppen.
-10. `GameService` bewaart de herstelling via de repository.
-11. De schermen tonen de nieuwe XP, status en prestaties.
+10. Flutter haalt een vers Firebase ID-token op. `FirestoreRest` in Unity schrijft de herstelling naar Firestore.
+11. Na bevestiging meldt Unity dat de herstelling is opgeslagen. De Firestore-stream ververst XP, status en prestaties.
 
 JSON is gewoon tekst met benoemde velden, zoals `{"glitchId":"glitch_001"}`.
-Een sessie-ID onderscheidt de huidige poging van een oud bericht. Dit is een
-controle tegen verkeerde of dubbele callbacks, geen beveiliging tegen cheats.
+Een sessie-ID koppelt berichten aan de huidige poging. De Firebase UID en de
+Firestore-regels begrenzen toegang tot de gegevens van het account.
 
 ## 8. Waar vind ik de Unity-code?
 
@@ -92,7 +89,8 @@ controle tegen verkeerde of dubbele callbacks, geen beveiliging tegen cheats.
 - `TargetTracking`: trackingstatus doorgeven aan de puzzel.
 - `ArBootstrap`: Vuforia starten; de Image Targets staan vooraf ingesteld in de scène.
 - `RealityBridge`: starten vanuit Flutter en resultaten terugsturen.
-- `MissionHud`: compacte speluitleg, drie voortgangsbalkjes en de knop om een lichtcode te herhalen.
+- `FirestoreRest`: één geauthenticeerde schrijfactie per herstelling met een serverdatum.
+- `MissionHud`: opdracht, voortgang, tijdsdoel en herhalen van de lichtcode.
 - `MissionEffects`: ringen, vonken en korte geluiden; deze klasse beslist niet of een actie juist is.
 
 De drie spellen houden dezelfde uitkomst aan: drie voltooide fases. Daardoor blijft het
@@ -107,7 +105,6 @@ puzzels te wijzigen. De scènes staan al klaar en zijn gewoon bewerkbaar.
 ## 9. Bewuste keuzes
 
 We gebruiken gewone klassen, `setState`, een kleine service en repositories.
-Geen Riverpod, BLoC, codegenerator, backend of login voor deze offline versie.
 Er zijn twee Flutter-startpunten, maar er is maar één implementatie van de UI.
 Dit voorkomt dat een ontbrekende Unity-export het werken aan Flutter blokkeert.
 

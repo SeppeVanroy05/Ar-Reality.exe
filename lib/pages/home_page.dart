@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/glitch.dart';
+import '../repositories/legacy_progress_repository.dart';
 import '../services/game_service.dart';
 import '../services/ar_page_builder.dart';
 import 'dashboard_page.dart';
@@ -11,8 +12,16 @@ import 'glitch_detail_page.dart';
 
 class HomePage extends StatefulWidget {
   final GameService game;
-  final ArPageBuilder? arPageBuilder;
-  const HomePage({super.key, required this.game, this.arPageBuilder});
+  final MissionPageBuilder? arPageBuilder;
+  final LegacyProgressRepository? legacy;
+  final Future<void> Function()? onSignOut;
+  const HomePage({
+    super.key,
+    required this.game,
+    this.arPageBuilder,
+    this.legacy,
+    this.onSignOut,
+  });
   @override
   State<HomePage> createState() => _HomePageState();
 }
@@ -51,7 +60,11 @@ class _HomePageState extends State<HomePage> {
         DatabasePage(game: widget.game, onOpenGlitch: _openGlitch),
         ScannerPage(game: widget.game, arPageBuilder: widget.arPageBuilder),
         AchievementsPage(game: widget.game),
-        ProfilePage(game: widget.game),
+        ProfilePage(
+          game: widget.game,
+          legacy: widget.legacy,
+          onSignOut: widget.onSignOut,
+        ),
       ];
       return LayoutBuilder(
         builder: (context, constraints) {
@@ -86,27 +99,45 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
             body: SafeArea(
-              child: wide
-                  ? Row(
-                      children: [
-                        NavigationRail(
-                          selectedIndex: _selectedIndex,
-                          labelType: NavigationRailLabelType.all,
-                          onDestinationSelected: (value) =>
-                              setState(() => _selectedIndex = value),
-                          destinations: List.generate(
-                            _labels.length,
-                            (i) => NavigationRailDestination(
-                              icon: Icon(_icons[i]),
-                              label: Text(_labels[i]),
-                            ),
-                          ),
+              child: Column(
+                children: [
+                  if (widget.game.hasLoadError)
+                    MaterialBanner(
+                      content: const Text(
+                        'Voortgang synchroniseren is niet gelukt.',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: widget.game.watchProgress,
+                          child: const Text('Opnieuw proberen'),
                         ),
-                        const VerticalDivider(width: 1),
-                        Expanded(child: content),
                       ],
-                    )
-                  : content,
+                    ),
+                  Expanded(
+                    child: wide
+                        ? Row(
+                            children: [
+                              NavigationRail(
+                                selectedIndex: _selectedIndex,
+                                labelType: NavigationRailLabelType.all,
+                                onDestinationSelected: (value) =>
+                                    setState(() => _selectedIndex = value),
+                                destinations: List.generate(
+                                  _labels.length,
+                                  (i) => NavigationRailDestination(
+                                    icon: Icon(_icons[i]),
+                                    label: Text(_labels[i]),
+                                  ),
+                                ),
+                              ),
+                              const VerticalDivider(width: 1),
+                              Expanded(child: content),
+                            ],
+                          )
+                        : content,
+                  ),
+                ],
+              ),
             ),
             bottomNavigationBar: wide
                 ? null

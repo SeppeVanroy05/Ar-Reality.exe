@@ -2,12 +2,23 @@ import '../data/glitches.dart';
 import 'repair_record.dart';
 
 class PlayerProgress {
+  static const defaultAgentName = 'Agent 001';
   final String agentName;
   final List<RepairRecord> repairs;
 
-  const PlayerProgress({this.agentName = 'Agent 001', this.repairs = const []});
+  const PlayerProgress({
+    this.agentName = defaultAgentName,
+    this.repairs = const [],
+  });
 
-  bool isRepaired(String id) => repairs.any((repair) => repair.glitchId == id);
+  RepairRecord? repairFor(String id) {
+    for (final repair in repairs) {
+      if (repair.glitchId == id) return repair;
+    }
+    return null;
+  }
+
+  bool isRepaired(String id) => repairFor(id) != null;
   // Afleiden voorkomt dat XP en status elkaar kunnen tegenspreken.
   int get xp => glitches
       .where((g) => isRepaired(g.id))

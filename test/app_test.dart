@@ -1,36 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reality_exe/app.dart';
-import 'package:reality_exe/models/player_progress.dart';
-import 'package:reality_exe/models/repair_record.dart';
-import 'package:reality_exe/repositories/progress_repository.dart';
 import 'package:reality_exe/services/game_service.dart';
 
-class MemoryRepository implements ProgressRepository {
-  PlayerProgress progress = const PlayerProgress();
-  @override
-  Future<PlayerProgress> load() async => progress;
-  @override
-  Future<void> saveRepair(RepairRecord repair) async {
-    progress = PlayerProgress(
-      agentName: progress.agentName,
-      repairs: [...progress.repairs, repair],
-    );
-  }
-
-  @override
-  Future<void> saveAgentName(String name) async {
-    progress = PlayerProgress(agentName: name, repairs: progress.repairs);
-  }
-
-  @override
-  Future<void> reset() async {
-    progress = PlayerProgress(agentName: progress.agentName);
-  }
-
-  @override
-  Future<void> close() async {}
-}
+import 'support/memory_progress_repository.dart';
 
 void main() {
   testWidgets('Navigatie, zoeken, detail en profiel werken op telefoon', (
@@ -40,7 +13,9 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final game = GameService(MemoryRepository());
+    final repository = MemoryProgressRepository();
+    addTearDown(repository.close);
+    final game = GameService(repository);
     addTearDown(game.dispose);
     await tester.pumpWidget(RealityApp(game: game));
     await tester.pumpAndSettle();
@@ -78,7 +53,9 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      final game = GameService(MemoryRepository());
+      final repository = MemoryProgressRepository();
+      addTearDown(repository.close);
+      final game = GameService(repository);
       addTearDown(game.dispose);
       await tester.pumpWidget(RealityApp(game: game));
       await tester.pumpAndSettle();

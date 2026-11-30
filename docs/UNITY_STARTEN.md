@@ -129,7 +129,8 @@ python3 scripts/prepare_unity_export.py
 Dit kleine script verwijdert `-ignorewarnings` uit de Unity ProGuard-instellingen
 en stemt de NDK-versie af op de cursus. De Gradle-configuratie neemt
 `xrmanifest.androidlib` alleen op wanneer Unity die werkelijk exporteert.
-Onze Vuforia-opzet gebruikt geen AR Foundation en heeft die submodule niet nodig.
+AR Foundation is geïnstalleerd volgens de cursus. Vuforia verzorgt de Image Target-tracking in de AR-scène.
+De Android-manifestconfiguratie schakelt Impeller uit voor de ingesloten Unity-camera.
 
 ## Stap 7 — Start op je telefoon
 

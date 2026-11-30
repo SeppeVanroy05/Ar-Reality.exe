@@ -19,6 +19,7 @@
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		AD1F4CE3A8F06C2E3641E54B /* VuforiaEngine.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 88A2499997B189098AC987D6 /* VuforiaEngine.framework */; };
+		C3E0B15A6FDC24A71A3477A4 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = B8EE43B5D0D4B6CACF61A397 /* GoogleService-Info.plist */; };
 		E7F042E19AC88CF40170217C /* UnityFramework.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8A8C4DA4888BFE768998F317 /* UnityFramework.framework */; };
 		E8304E1EA900ADA944FE3869 /* UnityDriver.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 8501430FBF4162BA80345FC6 /* UnityDriver.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		F0154998A9D199161B151954 /* UnityDriver.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8501430FBF4162BA80345FC6 /* UnityDriver.framework */; };
@@ -73,6 +74,7 @@
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B8EE43B5D0D4B6CACF61A397 /* GoogleService-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "Runner/GoogleService-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -121,6 +123,7 @@
 				88A2499997B189098AC987D6 /* VuforiaEngine.framework */,
 				8501430FBF4162BA80345FC6 /* UnityDriver.framework */,
 				88A845ECAD933C3CECF8058D /* Vuforia */,
+				B8EE43B5D0D4B6CACF61A397 /* GoogleService-Info.plist */,
 			);
 			sourceTree = "<group>";
 		};
@@ -251,6 +254,7 @@
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D,
 				F5DD471687479CA26E2819B2 /* Vuforia in Resources */,
+				C3E0B15A6FDC24A71A3477A4 /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

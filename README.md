@@ -6,15 +6,16 @@ Flutter. **Alle 3D-objecten en alle puzzels zijn gemaakt in Unity.**
 
 ## Eerst proberen
 
-Open deze map in VS Code. Open daarin een terminal en voer uit:
+Open deze map in VS Code met Flutter **3.44.0**. Voer in de terminal uit.
 
 ```sh
 flutter pub get
 flutter run -d chrome --web-port 8765
 ```
 
-Je kunt nu alle Flutter-schermen bekijken. De browser heeft geen Vuforia-camera.
-Er is bewust geen knop om zonder AR gratis XP te krijgen.
+Maak een account aan met e-mail en wachtwoord en bekijk de Flutter-schermen.
+Je profiel en herstellingen synchroniseren via Firestore. De volledige AR-camera
+werkt in de mobiele runner. Zie [Firebase instellen en testen](docs/FIREBASE.md).
 
 Voor de Unity-puzzels: open `unity/RealityUnity` met Unity Hub, versie
 **6000.3.24f1**. Open `Assets/Reality/Scenes/Training.unity` en druk op Play.
@@ -38,12 +39,12 @@ Voeg je eigen sleutel toe en exporteer opnieuw voordat je echte AR test.
 | `lib/pages` | Dashboard, database, detail, scanner, prestaties en profiel |
 | `lib/widgets` | Kleine herbruikbare delen van schermen |
 | `lib/services` | Spelregels en berichten tussen Flutter en Unity |
-| `lib/repositories` | SQLite op mobiel, browseropslag op web |
+| `lib/repositories` | Firestore en eenmalige import van oude lokale data |
 | `lib/theme` | Kleuren en Material 3-stijl |
 | `ar_mobile` | Android-runner die dezelfde Flutter-schermen met Unity combineert |
 | `unity/RealityUnity` | Het echte Unity-project met scènes en C#-scripts |
 | `assets/targets` | De drie herkenningskaarten uit het lesmateriaal |
-| `docs` | Uitleg, projectvoorstel, onderzoek en testresultaten |
+| `docs` | Uitleg, projectvoorstel, cursusvergelijking en testresultaten |
 
 Dit is **separation of concerns (SoC)**: elk deel heeft een duidelijke taak.
 Een scherm tekent de interface; een service bevat spelregels; een repository
@@ -93,10 +94,8 @@ Gebruik Unity-menu `REALITY > 2 - Controleer puzzels` voor de puzzelcontroles.
 - Voeg lokaal je Vuforia-sleutel toe, exporteer opnieuw en test op een Android-telefoon.
 - Volg de toesteltest in `docs/TESTEN.md` en noteer het resultaat.
 - Maak samen de uitleg en demonstreer dat jullie de code begrijpen.
-- Werk samen via [de GitHub-repository](https://github.com/SeppeVanroy05/Ar-Reality.exe).
+- Controleer de door de docent toegewezen GitHub-repository en maak de demonstratievideo van vijf minuten.
 
-Er is geen Firebase-account, online login, leaderboard of cloudopslag toegevoegd.
-Deze versie volgt het lokale-opslagidee uit jullie voorstel. De Flutter-interface
-heeft Android-, iOS- en web-projectbestanden; de Unity-integratie heeft nu ook een iOS-buildconfiguratie in `ar_mobile`.
-Op een echte iPhone zijn de camera, Vuforia-opstart en het laden van de drie Image Targets bevestigd.
-Mini Black Hole verschijnt boven de stegosauruskaart. De volledige puzzelafhandeling van alle missies moet nog worden getest.
+De koppeling met de les en de officiële projectvereisten staat in
+[de cursusvergelijking](docs/CURSUS_EN_ONDERZOEK.md). De volledige cameraketen
+met Firebase moet op een echte telefoon worden gecontroleerd.

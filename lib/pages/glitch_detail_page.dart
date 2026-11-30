@@ -8,7 +8,7 @@ import 'scanner_page.dart';
 class GlitchDetailPage extends StatelessWidget {
   final Glitch glitch;
   final GameService game;
-  final ArPageBuilder? arPageBuilder;
+  final MissionPageBuilder? arPageBuilder;
   const GlitchDetailPage({
     super.key,
     required this.glitch,

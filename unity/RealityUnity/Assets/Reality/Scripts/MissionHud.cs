@@ -38,7 +38,10 @@ public class MissionHud : MonoBehaviour
         Panel(new Rect(14, 14, 512, 120), Ink);
         Panel(new Rect(14, 14, 4, 120), accent);
         GUI.color = MissionEffects.Mint;
-        GUI.Label(new Rect(30, 23, 300, 22), bridge.trainingMode ? "REALITY.EXE  /  TRAINING" : "REALITY.EXE  /  LIVE OPERATIE", small);
+        int previousDuration = bridge.PreviousDuration;
+        string mode = bridge.trainingMode ? "TRAINING" : "LIVE OPERATIE";
+        if (previousDuration >= 0) mode = $"TIJDUITDAGING  /  VORIGE TIJD: {previousDuration} SEC";
+        GUI.Label(new Rect(30, 23, 470, 22), mode, small);
         GUI.color = Color.white;
         GUI.Label(new Rect(30, 46, 470, 35), mission == null ? "Systeem verbinden..." : mission.displayName, heading);
         if (mission != null)
@@ -51,8 +54,16 @@ public class MissionHud : MonoBehaviour
             float bottom = height - (bridge.trainingMode ? 162 : 100);
             Panel(new Rect(14, bottom, 512, 86), Ink);
             GUI.color = mission.IsComplete || mission.IsTracked ? MissionEffects.Mint : MissionEffects.Amber;
-            GUI.Label(new Rect(28, bottom + 8, 460, 22), mission.IsComplete ? "HERSTEL VOLTOOID" : mission.IsTracked
-                ? "KAART GEVONDEN  /  " + Mathf.FloorToInt(mission.ElapsedSeconds) + " SEC" : "SCAN JE MISSIEKAART", small);
+            int elapsed = Mathf.FloorToInt(mission.ElapsedSeconds);
+            string status = mission.IsTracked ? $"KAART GEVONDEN  /  {elapsed} SEC" : "SCAN JE MISSIEKAART";
+            if (mission.IsComplete)
+            {
+                status = previousDuration < 0 ? "HERSTEL VOLTOOID"
+                    : elapsed < previousDuration ? $"VORIGE TIJD VERSLAGEN  /  {elapsed} SEC"
+                    : elapsed == previousDuration ? $"VORIGE TIJD GEËVENAARD  /  {elapsed} SEC"
+                    : $"HERSTEL VOLTOOID  /  {elapsed} SEC";
+            }
+            GUI.Label(new Rect(28, bottom + 8, 460, 22), status, small);
             GUI.color = Color.white;
             GUI.Label(new Rect(28, bottom + 31, mission is GravityMission ? 336 : 476, 52), mission.IsTracked
                 ? mission.Feedback : "Breng de volledige kaart in beeld. Je spel blijft bewaard.", body);
