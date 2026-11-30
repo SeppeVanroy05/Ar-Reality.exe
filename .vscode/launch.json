@@ -7,14 +7,16 @@
       "type": "dart",
       "cwd": "${workspaceFolder}/ar_mobile",
       "program": "${workspaceFolder}/ar_mobile/lib/main.dart",
-      "flutterMode": "release"
+      "flutterMode": "release",
+      "toolArgs": ["--dart-define-from-file=${workspaceFolder}/firebase.local.json"]
     },
     {
       "name": "Flutter-preview zonder AR - Chrome",
       "request": "launch",
       "type": "dart",
       "program": "${workspaceFolder}/lib/main.dart",
-      "deviceId": "chrome"
+      "deviceId": "chrome",
+      "toolArgs": ["--dart-define-from-file=${workspaceFolder}/firebase.local.json"]
     }
   ]
 }

@@ -1,12 +1,33 @@
 # Firebase voor REALITY.EXE
 
 Het Firebase-project is [reality-exe-ar-g7x](https://console.firebase.google.com/project/reality-exe-ar-g7x/overview).
-De Firestore-database gebruikt de Europese regio `europe-west1`. FlutterFire
-leest de clientconfiguratie uit `lib/firebase_options.dart` voor web en de
-gewone app, en uit `ar_mobile/lib/firebase_options.dart` voor de mobiele AR-app.
+De Firestore-database gebruikt de Europese regio `europe-west1`. De
+FlutterFire-bestanden `lib/firebase_options.dart` en
+`ar_mobile/lib/firebase_options.dart` bevatten de app-ID's. Flutter leest
+de API-sleutels bij het bouwen uit `firebase.local.json`.
 Het project gebruikt Flutter 3.44.0 en `cloud_firestore` 6.5.0 met `firebase_core`
 4.10.0. Deze Firestore-versie bevat de correctie voor de Xcode-build met Swift
 Package Manager. [Firestore-releaseopmerkingen](https://pub.dev/packages/cloud_firestore/changelog)
+
+## Lokaal verbinden met het cloudproject
+
+Maak in de hoofdmap `firebase.local.json` aan. Gebruik de actieve clientsleutels
+van het Firebase-project. [Google Cloud Credentials](https://console.cloud.google.com/apis/credentials?project=reality-exe-ar-g7x)
+
+```json
+{
+  "FIREBASE_WEB_API_KEY": "webclientsleutel",
+  "FIREBASE_ANDROID_API_KEY": "androidclientsleutel",
+  "FIREBASE_IOS_API_KEY": "iosclientsleutel"
+}
+```
+
+De VS Code-startconfiguraties lezen dit bestand automatisch. Via de terminal
+geef je het mee met `--dart-define-from-file=firebase.local.json`. Vanuit
+`ar_mobile` gebruik je `--dart-define-from-file=../firebase.local.json`.
+Git negeert dit bestand. GitHub Actions gebruikt de Firebase-emulator voor de
+tests en de webbuild. Firebase regelt de toegang tot gegevens via Authentication
+en Firestore-regels. [Firebase API-sleutels](https://firebase.google.com/docs/projects/api-keys)
 
 ## Gegevens per account
 
@@ -46,20 +67,14 @@ De emulator bewaart alleen testaccounts en testgegevens. Gebruik het cloudprojec
 voor de volledige mobiele AR-keten. De browser toont de Flutter-schermen en de
 live Firestore-voortgang.
 
-## Een eigen cloudproject koppelen
+## Firestore-regels publiceren
 
-Schakel in Firebase Console **Authentication → Sign-in method → Email/Password**
-in. Maak Cloud Firestore aan en voer vanuit de hoofdmap het volgende uit. Gebruik
-jullie eigen Firebase Project ID.
+Voer deze opdrachten uit vanuit de hoofdmap.
 
 ```sh
 firebase login
-flutterfire configure --project JULLIE_PROJECT_ID --platforms=web,android,ios
-firebase deploy --only firestore:rules --project JULLIE_PROJECT_ID
-cd ar_mobile
-flutterfire configure --project JULLIE_PROJECT_ID --platforms=android,ios
+firebase deploy --only firestore:rules --project reality-exe-ar-g7x
 ```
 
-FlutterFire genereert de platformconfiguratie. De Firebase-clientconfiguratie mag
-in Git. Een service-accountbestand is voor deze implementatie overbodig. Flutter
-vraagt een Firebase ID-token op het moment dat Unity de herstelling gaat opslaan.
+Flutter vraagt een Firebase ID-token op het moment dat Unity de herstelling gaat
+opslaan.

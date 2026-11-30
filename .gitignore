@@ -72,6 +72,11 @@ ar_mobile/android/unityLibrary/
 *.jks
 **/key.properties
 
+# Firebase-clientconfiguratie voor lokale builds
+/firebase.local.json
+**/google-services.json
+**/GoogleService-Info.plist
+
 # Gegenereerde Unity-export voor iPhone
 ar_mobile/ios/unityLibrary/
 ar_mobile/ios/UnityFramework.framework/

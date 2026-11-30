@@ -16,6 +16,15 @@ Future<void> runRealityApp(
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
   const useEmulators = bool.fromEnvironment('FIREBASE_EMULATOR');
+  if (!useEmulators && options.apiKey.isEmpty) {
+    runApp(
+      const RealityApp(
+        startupError:
+            'Start de app met firebase.local.json of de Firebase-emulator.',
+      ),
+    );
+    return;
+  }
   try {
     final app = await Firebase.initializeApp(
       options: useEmulators ? null : options,

@@ -17,7 +17,7 @@ jobs:
       - run: flutter test
       - name: Controleer Firebase Authentication en Firestore-regels
         run: npx --yes firebase-tools@14.22.0 emulators:exec --project demo-reality-exe --only auth,firestore "node test/firestore_rules_test.mjs"
-      - run: flutter build web --release
+      - run: flutter build web --release --dart-define=FIREBASE_EMULATOR=true
       - name: Controleer AR-runner Dart-code
         working-directory: ar_mobile
         run: |

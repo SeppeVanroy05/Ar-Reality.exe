@@ -7,10 +7,12 @@ Flutter. **Alle 3D-objecten en alle puzzels zijn gemaakt in Unity.**
 ## Eerst proberen
 
 Open deze map in VS Code met Flutter **3.44.0**. Voer in de terminal uit.
+Voor het cloudproject gebruikt de app een lokaal `firebase.local.json`.
+Zie [Firebase instellen](docs/FIREBASE.md).
 
 ```sh
 flutter pub get
-flutter run -d chrome --web-port 8765
+flutter run -d chrome --web-port 8765 --dart-define-from-file=firebase.local.json
 ```
 
 Maak een account aan met e-mail en wachtwoord en bekijk de Flutter-schermen.
@@ -73,7 +75,7 @@ De 3D-inhoud hoort bij REALITY.EXE. Je kunt later eigen glitchkaarten toevoegen.
 ```sh
 flutter analyze
 flutter test
-flutter build web
+flutter build web --dart-define-from-file=firebase.local.json
 ```
 
 Controleer de Android-runner apart:
@@ -82,7 +84,7 @@ Controleer de Android-runner apart:
 cd ar_mobile
 flutter pub get
 flutter analyze
-flutter build apk --debug
+flutter build apk --debug --dart-define-from-file=../firebase.local.json
 ```
 
 De Android-build vereist een Unity-export, Android SDK 36 en NDK 28.2.13676358.

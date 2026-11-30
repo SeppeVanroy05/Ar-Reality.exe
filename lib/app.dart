@@ -11,8 +11,15 @@ class RealityApp extends StatelessWidget {
   final ArPageBuilder? arPageBuilder;
   final AuthService? auth;
   final GameService? game;
+  final String startupError;
 
-  const RealityApp({super.key, this.arPageBuilder, this.auth, this.game});
+  const RealityApp({
+    super.key,
+    this.arPageBuilder,
+    this.auth,
+    this.game,
+    this.startupError = 'Firebase kon niet starten. Herstart de app.',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -28,11 +35,11 @@ class RealityApp extends StatelessWidget {
           ? GameSession(game: game)
           : auth != null
           ? AuthGate(auth: auth, arPageBuilder: arPageBuilder)
-          : const Scaffold(
+          : Scaffold(
               body: Center(
                 child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text('Firebase kon niet starten. Herstart de app.'),
+                  padding: const EdgeInsets.all(24),
+                  child: Text(startupError, textAlign: TextAlign.center),
                 ),
               ),
             ),

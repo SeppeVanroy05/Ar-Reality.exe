@@ -31,7 +31,7 @@ zoals Vuforia voor iOS vereist.
 cd ar_mobile
 flutter pub get
 flutter devices
-flutter run --release -d <jouw-iphone-id>
+flutter run --release -d <jouw-iphone-id> --dart-define-from-file=../firebase.local.json
 ```
 
 Gebruik hetzelfde app-ID als de eerdere Flutter-installatie om lokale voortgang te

@@ -140,7 +140,7 @@ Vanuit de buitenste projectmap:
 cd ar_mobile
 flutter pub get
 flutter devices
-flutter run -d <jouw-android-device-id>
+flutter run -d <jouw-android-device-id> --dart-define-from-file=../firebase.local.json
 ```
 
 Sta cameratoegang toe. Kies een missie, toon de kaart op een tweede scherm of

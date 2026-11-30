@@ -13,34 +13,5 @@
       "enabled": true
     },
     "singleProjectMode": true
-  },
-  "flutter": {
-    "platforms": {
-      "android": {
-        "default": {
-          "projectId": "reality-exe-ar-g7x",
-          "appId": "1:942852294790:android:615eda489cb9fbcd426907",
-          "fileOutput": "android/app/google-services.json"
-        }
-      },
-      "ios": {
-        "default": {
-          "projectId": "reality-exe-ar-g7x",
-          "appId": "1:942852294790:ios:7c43a02982451dd9426907",
-          "uploadDebugSymbols": false,
-          "fileOutput": "ios/Runner/GoogleService-Info.plist"
-        }
-      },
-      "dart": {
-        "lib/firebase_options.dart": {
-          "projectId": "reality-exe-ar-g7x",
-          "configurations": {
-            "android": "1:942852294790:android:615eda489cb9fbcd426907",
-            "ios": "1:942852294790:ios:7c43a02982451dd9426907",
-            "web": "1:942852294790:web:ee2cc5f0a088d159426907"
-          }
-        }
-      }
-    }
   }
 }
