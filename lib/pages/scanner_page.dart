@@ -113,7 +113,7 @@ class _ScannerPageState extends State<ScannerPage> {
         ),
         const SizedBox(height: 20),
         Text(
-          'Scan deze leskaart: ${_selected.targetFile}',
+          'Scan deze missiekaart: ${_selected.name}',
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 12),

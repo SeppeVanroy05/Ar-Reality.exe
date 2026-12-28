@@ -11,7 +11,7 @@ const glitches = <Glitch>[
     difficulty: 'Makkelijk',
     instruction:
         'Laad elke kern tweemaal wanneer hij mintgroen oplicht. Volg de actieve kern en verzegel ze alle drie.',
-    targetFile: 'stegosaurus.png',
+    targetFile: 'glitch_001.png',
     xp: 100,
     steps: 3,
   ),
@@ -24,7 +24,7 @@ const glitches = <Glitch>[
     difficulty: 'Gemiddeld',
     instruction:
         'Kijk naar de oplichtende knoppen en speel de code na. Elke ronde wordt langer. Gebruik Code herhalen als je het even kwijt bent.',
-    targetFile: 'triceratops.png',
+    targetFile: 'glitch_002.png',
     xp: 150,
     steps: 3,
   ),
@@ -37,7 +37,7 @@ const glitches = <Glitch>[
     difficulty: 'Gemiddeld',
     instruction:
         'Raak het wezen met de mintgroene ogen als zijn paarse schild open is. Vermijd rode lokvogels en laad het vangstveld drie keer.',
-    targetFile: 'tyrannosaurus.png',
+    targetFile: 'glitch_003.png',
     xp: 200,
     steps: 3,
   ),

@@ -10,6 +10,9 @@ dependencies:
   flutter:
     sdk: flutter
   firebase_core: '>=4.10.0 <4.11.0'
+  # 7.1.0 verwacht een extra veld dat de iOS-code van firebase_core 4.10.0 niet stuurt.
+  # Dat geeft een RangeError bij het starten op iPhone.
+  firebase_core_platform_interface: 7.0.1
   firebase_auth: '>=6.5.1 <6.6.0'
   cloud_firestore: '>=6.5.0 <6.6.0'
   sqflite: ^2.4.5

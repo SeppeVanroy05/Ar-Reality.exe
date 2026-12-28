@@ -1,7 +1,9 @@
 # Herkomst van materiaal
 
-- De drie herkenningsafbeeldingen zijn overgenomen uit `Image targets (1).zip`
-  in het door de gebruiker aangeleverde Archive 2. Ze worden als voorlopig
+- De drie huidige missiekaarten zijn voor dit project met AI-hulp (Claude Code) als
+  vectortekening gemaakt. Ze zitten in de database REALITY_EXE_V2.
+- De vroegere herkenningsafbeeldingen (dinokaarten) waren overgenomen uit `Image targets (1).zip`
+  in het door de gebruiker aangeleverde Archive 2. Ze werden als voorlopig
   lesmateriaal gebruikt. Controleer de oorspronkelijke gebruiksrechten voordat
   jullie ze buiten de les publiceren.
 - De 3D-objecten voor REALITY.EXE zijn in dit project opgebouwd uit Unity-primitives.
@@ -26,4 +28,4 @@ De nieuwe drones, reactor, ringen, vonken en geluiden zijn in dit project gemaak
 De 3D-vormen worden in de Unity-editor opgebouwd met primitives en één eigen
 ringmesh. Korte geluiden worden door `MissionEffects` uit sinusgolven opgebouwd;
 er zijn geen gedownloade muzieknummers of externe 3D-modellen toegevoegd.
-De PDF gebruikt dezelfde oorspronkelijke dinokaarten als de database.
+De PDF bevat sinds 27 december 2026 de nieuwe missiekaarten.

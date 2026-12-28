@@ -10,7 +10,7 @@ buitenste map heeft geen Unity-camera. Je moet dus de mobiele AR-versie installe
 - De minimale iOS-versie is 15.0 voor deze buildconfiguratie.
 - Plaats je eigen Vuforia-sleutel lokaal in
   `unity/RealityUnity/Assets/Resources/vuforia-license.txt`.
-- De REALITY_EXE-database en Image Targets zijn al gekoppeld zoals in de les.
+- De REALITY_EXE_V2-database en Image Targets zijn al gekoppeld zoals in de les.
 
 ## Unity-framework bouwen
 
@@ -38,7 +38,7 @@ Gebruik hetzelfde app-ID als de eerdere Flutter-installatie om lokale voortgang 
 behouden. In deze repository is dat `be.realityexe.realityExe`.
 
 Open daarna Scanner, kies een missie en tik op Start AR-missie. Kies Sta toe bij de
-cameravraag. Toon de bijbehorende dinokaart op een tweede scherm of op papier.
+cameravraag. Toon de bijbehorende missiekaart op een tweede scherm of op papier.
 Het toestaan van de camera en herkennen van de kaart moet op de echte telefoon getest
 worden. Een geslaagde build bewijst nog niet dat de licentie geldig is of tracking werkt.
 

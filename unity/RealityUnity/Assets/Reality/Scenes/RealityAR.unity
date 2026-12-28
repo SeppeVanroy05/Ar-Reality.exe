@@ -1067,11 +1067,11 @@ MonoBehaviour:
   RuntimeCollider: 0
   mTrackableName: glitch_001
   mInitializedInEditor: 1
-  mDataSetPath: Vuforia/REALITY_EXE.xml
-  mAspectRatio: 0.60971
+  mDataSetPath: Vuforia/REALITY_EXE_V2.xml
+  mAspectRatio: 0.61
   mImageTargetType: 0
   mWidth: 0.2
-  mHeight: 0.121942
+  mHeight: 0.122
   mRuntimeTexture: {fileID: 0}
   mMotionHint: 1
   mTrackingOptimization: 0
@@ -1141,11 +1141,11 @@ MonoBehaviour:
   RuntimeCollider: 0
   mTrackableName: glitch_002
   mInitializedInEditor: 1
-  mDataSetPath: Vuforia/REALITY_EXE.xml
-  mAspectRatio: 0.5978
+  mDataSetPath: Vuforia/REALITY_EXE_V2.xml
+  mAspectRatio: 0.61
   mImageTargetType: 0
   mWidth: 0.2
-  mHeight: 0.11956
+  mHeight: 0.122
   mRuntimeTexture: {fileID: 0}
   mMotionHint: 1
   mTrackingOptimization: 0
@@ -4123,11 +4123,11 @@ MonoBehaviour:
   RuntimeCollider: 0
   mTrackableName: glitch_003
   mInitializedInEditor: 1
-  mDataSetPath: Vuforia/REALITY_EXE.xml
-  mAspectRatio: 0.61573
+  mDataSetPath: Vuforia/REALITY_EXE_V2.xml
+  mAspectRatio: 0.60999995
   mImageTargetType: 0
-  mWidth: 0.2
-  mHeight: 0.123146
+  mWidth: 0.3
+  mHeight: 0.183
   mRuntimeTexture: {fileID: 0}
   mMotionHint: 1
   mTrackingOptimization: 0
@@ -4739,7 +4739,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1728834589}

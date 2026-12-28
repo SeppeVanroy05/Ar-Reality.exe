@@ -41,14 +41,14 @@ public static class BuildRealityProject
         settings.FindProperty("activeInputHandler").intValue = 1;
         settings.ApplyModifiedPropertiesWithoutUndo();
         AssetDatabase.SaveAssets();
-        if (File.Exists("Assets/StreamingAssets/Vuforia/REALITY_EXE.xml"))
+        if (File.Exists("Assets/StreamingAssets/Vuforia/REALITY_EXE_V2.xml"))
             DatabaseTargetSetup.ConfigureDatabase();
         Debug.Log("REALITY scenes klaar.");
     }
 
     private static void PrepareTargets()
     {
-        foreach (string name in new[] { "stegosaurus", "triceratops", "tyrannosaurus" })
+        foreach (string name in new[] { "glitch_001", "glitch_002", "glitch_003" })
         {
             string location = "Assets/Reality/Targets/" + name + ".png";
             var importer = AssetImporter.GetAtPath(location) as TextureImporter;

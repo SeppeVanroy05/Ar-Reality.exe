@@ -53,31 +53,31 @@ is nuttig als buildcontrole, maar kan geen Vuforia-tracking uitvoeren.
 
 De drie PNG's staan in `Assets/Reality/Targets`. De volgorde is:
 
-1. stegosaurus → Mini Black Hole;
-2. triceratops → Gravity Error;
-3. tyrannosaurus → Entity Escaped.
+1. glitch_001 → Mini Black Hole;
+2. glitch_002 → Gravity Error;
+3. glitch_003 → Entity Escaped.
 
-**Dit is al uitgevoerd:** de database REALITY_EXE is aangemaakt, de drie targets
+**Dit is al uitgevoerd:** de database REALITY_EXE_V2 is aangemaakt, de drie targets
 zijn Active en de database is geïmporteerd en aan de scène gekoppeld. De originele
-Unity-package staat in `unity/Database/REALITY_EXE.unitypackage`.
+Unity-package staat in `unity/Database/REALITY_EXE_V2.unitypackage`.
 
 Hieronder staat hoe deze instellingen volgens de cursus zijn gemaakt, voor als
 je later zelf een kaart wilt vervangen:
 
-1. Open Vuforia Target Manager en maak een database **REALITY_EXE** van type **Device**.
+1. Open Vuforia Target Manager en maak een database **REALITY_EXE_V2** van type **Device**.
 2. Voeg drie targets toe van type **Image**:
 
 | Afbeelding | Naam in Target Manager | Breedte |
 | --- | --- | --- |
-| `stegosaurus.png` | `glitch_001` | 0.20 |
-| `triceratops.png` | `glitch_002` | 0.20 |
-| `tyrannosaurus.png` | `glitch_003` | 0.20 |
+| `glitch_001.png` | `glitch_001` | 0.20 |
+| `glitch_002.png` | `glitch_002` | 0.20 |
+| `glitch_003.png` | `glitch_003` | 0.20 |
 
 3. Wacht tot de targets **Active** zijn. Bekijk ook de herkenningskwaliteit.
 4. Download de database voor **Unity Editor** en importeer de `.unitypackage` in Unity.
 5. Open `Assets/Reality/Scenes/RealityAR.unity`.
 6. Selecteer `ImageTarget_glitch_001` in de Hierarchy.
-7. Kies in **Image Target Behaviour**: **Type: From Database**, **Database: REALITY_EXE**,
+7. Kies in **Image Target Behaviour**: **Type: From Database**, **Database: REALITY_EXE_V2**,
    **Image Target: glitch_001**.
 8. Herhaal voor `ImageTarget_glitch_002` en `ImageTarget_glitch_003` met hun eigen targetnamen.
 9. De juiste 3D-puzzel staat al als child onder elk Image Target.

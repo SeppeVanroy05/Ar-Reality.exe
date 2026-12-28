@@ -18,7 +18,7 @@ public class DatabaseTargetSetup : IPreprocessBuildWithReport
     {
         AssetDatabase.importPackageCompleted += OnDatabaseImported;
         AssetDatabase.importPackageFailed += OnImportFailed;
-        string package = Path.GetFullPath("../Database/REALITY_EXE.unitypackage");
+        string package = Path.GetFullPath("../Database/REALITY_EXE_V2.unitypackage");
         AssetDatabase.ImportPackage(package, false);
     }
 
@@ -37,7 +37,7 @@ public class DatabaseTargetSetup : IPreprocessBuildWithReport
         if (Application.isBatchMode) EditorApplication.Exit(0);
     }
 
-    [MenuItem("REALITY/5 - Koppel REALITY_EXE-database")]
+    [MenuItem("REALITY/5 - Koppel REALITY_EXE_V2-database")]
     public static void ConfigureDatabase()
     {
         EditorSceneManager.OpenScene("Assets/Reality/Scenes/RealityAR.unity");
@@ -45,14 +45,14 @@ public class DatabaseTargetSetup : IPreprocessBuildWithReport
         foreach (var target in bootstrap.imageTargets)
         {
             string targetName = target.GetComponent<TargetTracking>().mission.glitchId;
-            var xml = XDocument.Load("Assets/StreamingAssets/Vuforia/REALITY_EXE.xml");
+            var xml = XDocument.Load("Assets/StreamingAssets/Vuforia/REALITY_EXE_V2.xml");
             var entry = xml.Descendants("ImageTarget").Single(x => (string)x.Attribute("name") == targetName);
             string[] size = ((string)entry.Attribute("size")).Split(' ');
             float width = float.Parse(size[0], CultureInfo.InvariantCulture);
             float height = float.Parse(size[1], CultureInfo.InvariantCulture);
             var settings = new SerializedObject(target);
             settings.FindProperty("mImageTargetType").intValue = (int)ImageTargetType.PREDEFINED;
-            settings.FindProperty("mDataSetPath").stringValue = "Vuforia/REALITY_EXE.xml";
+            settings.FindProperty("mDataSetPath").stringValue = "Vuforia/REALITY_EXE_V2.xml";
             settings.FindProperty("mTrackableName").stringValue = targetName;
             settings.FindProperty("mInitializedInEditor").boolValue = true;
             settings.FindProperty("mWidth").floatValue = width;
@@ -60,6 +60,11 @@ public class DatabaseTargetSetup : IPreprocessBuildWithReport
             settings.FindProperty("mAspectRatio").floatValue = height / width;
             settings.ApplyModifiedPropertiesWithoutUndo();
             target.SetWidth(width);
+            // De puzzels zijn ontworpen voor een kaart van 20 cm. Schaal mee als de
+            // breedte in Target Manager anders is, zodat ze even groot op de kaart staan.
+            var puzzle = target.GetComponent<TargetTracking>().mission.transform;
+            puzzle.localScale = Vector3.one * (width / 0.2f);
+            EditorUtility.SetDirty(puzzle);
             if (Mathf.Abs(target.GetSize().y - height) > 0.00001f)
                 throw new BuildFailedException("Targetverhouding wijkt af van de gedownloade database.");
             EditorUtility.SetDirty(target);
@@ -96,7 +101,7 @@ public class DatabaseTargetSetup : IPreprocessBuildWithReport
                     "Type: From Database, Database en Image Target in de Inspector. Zie docs/UNITY_STARTEN.md.");
             // Een editorpad bestaat niet op een telefoon. Gebruik een pad relatief aan StreamingAssets.
             if (database.StartsWith("Assets/") || Path.IsPathRooted(database))
-                throw new BuildFailedException(target.name + ": gebruik Vuforia/REALITY_EXE.xml als runtime-databasepad.");
+                throw new BuildFailedException(target.name + ": gebruik Vuforia/REALITY_EXE_V2.xml als runtime-databasepad.");
             string fullPath = Path.IsPathRooted(database) || database.StartsWith("Assets/")
                 ? database : Path.Combine(Application.streamingAssetsPath, database);
             if (!File.Exists(fullPath) || !File.Exists(Path.ChangeExtension(fullPath, ".dat")))

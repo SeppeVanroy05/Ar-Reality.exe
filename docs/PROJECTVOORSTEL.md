@@ -37,8 +37,8 @@ speler. De speler moet een fysieke afbeelding herkennen en de virtuele inhoud
 in de echte omgeving herstellen. AR is daarmee nodig om missies te voltooien;
 het is meer dan een losse 3D-viewer.
 
-Voor de eerste versie gebruiken we de drie dinokaarten uit workshop 1 als
-herkenningskaarten. We koppelen deze aan onze eigen glitchmodellen. De Image Targets zijn gemaakt in **Vuforia Target Manager** en de database is geïmporteerd in Unity.
+We gebruiken drie eigen getekende missiekaarten als herkenningskaarten.
+We koppelen deze aan onze eigen glitchmodellen. De Image Targets zijn gemaakt in **Vuforia Target Manager** en de database is geïmporteerd in Unity.
 In de Unity-scène staat voor elke missie een Image Target met **Type: From Database**.
 De puzzel staat als child onder het bijbehorende Image Target, zoals in de cursus.
 De trackingkwaliteit moet nog op een echte telefoon getest worden.

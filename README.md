@@ -26,7 +26,7 @@ geen Flutter-voortgang en gebruikt geen cameratracking.
 
 Voor de volledige Android-app volg je [Unity starten](docs/UNITY_STARTEN.md).
 Voor de volledige iPhone-app volg je [iPhone starten](docs/IPHONE_STARTEN.md).
-De database `REALITY_EXE` is aangemaakt in jullie Vuforia-account en zit al in het
+De database `REALITY_EXE_V2` is aangemaakt in jullie Vuforia-account en zit al in het
 Unity-project. De drie Image Targets staan op **From Database**, met hun puzzels
 als child. Je hoeft deze database dus niet opnieuw aan te maken.
 Een export bevat nog geen persoonlijke Vuforia-sleutel.
@@ -45,7 +45,7 @@ Voeg je eigen sleutel toe en exporteer opnieuw voordat je echte AR test.
 | `lib/theme` | Kleuren en Material 3-stijl |
 | `ar_mobile` | Android-runner die dezelfde Flutter-schermen met Unity combineert |
 | `unity/RealityUnity` | Het echte Unity-project met scènes en C#-scripts |
-| `assets/targets` | De drie herkenningskaarten uit het lesmateriaal |
+| `assets/targets` | De drie eigen herkenningskaarten |
 | `docs` | Uitleg, projectvoorstel, cursusvergelijking en testresultaten |
 
 Dit is **separation of concerns (SoC)**: elk deel heeft een duidelijke taak.
@@ -56,19 +56,19 @@ bewaart gegevens. Zie [Code begrijpen](docs/CODE_BEGRIJPEN.md) voor voorbeelden.
 
 | ID | Missie | Puzzel in Unity | Kaart | XP |
 | --- | --- | --- | --- | --- |
-| `glitch_001` | Mini Black Hole | Laad drie draaiende kernen op tijdens hun open tijdvenster | `stegosaurus.png` | 100 |
-| `glitch_002` | Gravity Error | Speel drie steeds langere lichtcodes na | `triceratops.png` | 150 |
-| `glitch_003` | Entity Escaped | Ontwijk lokvogels en raak het wezen wanneer zijn schild open is | `tyrannosaurus.png` | 200 |
+| `glitch_001` | Mini Black Hole | Laad drie draaiende kernen op tijdens hun open tijdvenster | `glitch_001.png` | 100 |
+| `glitch_002` | Gravity Error | Speel drie steeds langere lichtcodes na | `glitch_002.png` | 150 |
+| `glitch_003` | Entity Escaped | Ontwijk lokvogels en raak het wezen wanneer zijn schild open is | `glitch_003.png` | 200 |
 
 De spellen hebben bewegende objecten, holografische ringen, korte geluidseffecten,
 vonken bij treffers en een eigen eindanimatie. Een compacte Unity-HUD toont de
 huidige opdracht en voortgang. Spelregels en effecten blijven aparte componenten.
 
 [Download de kaartjes met de nieuwe spelregels](docs/kaartjes/REALITY_EXE_kaartjes.pdf).
-De herkenningsafbeeldingen zijn hetzelfde; bestaande afdrukken blijven werken.
+Gebruik deze nieuwe afdrukken; de vroegere dinokaarten worden niet meer herkend.
 
-De dinokaarten zijn voorlopige herkenningskaarten uit de aangeleverde workshop.
-De 3D-inhoud hoort bij REALITY.EXE. Je kunt later eigen glitchkaarten toevoegen.
+Elke missie heeft een eigen getekende kaart. De kaarten zitten in de Vuforia-database
+`REALITY_EXE_V2` en vervangen de dinokaarten uit de workshop.
 
 ## Zelf controleren
 
